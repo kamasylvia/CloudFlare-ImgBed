@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { loadFunction, memoryDatabase } from './helpers/loadFunction.js';
 import * as responses from '../functions/utils/apiResponse.js';
+// deleteFile 现依赖 fileExpiryHelpers(上游过期标记清理);mock 表里给真实实现
+import * as expiryHelpers from '../functions/utils/fileExpiryHelpers.js';
 
 describe('content dedup on upload', () => {
     let db, tools, mocks, storage, waits, uploadCfg;
@@ -15,6 +17,7 @@ describe('content dedup on upload', () => {
         mocks = {
             ...tools,
             ...responses,
+            ...expiryHelpers,
             getDatabase: () => db,
             checkDatabaseConfig: () => ({ usingD1: false }),
             fetchSecurityConfig: async () => ({ upload: { moderate: { enabled: false } } }),
